@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISPRO – Dashboard</title><link rel="stylesheet" href="styles.css"></head>
+<body><div class="app"><nav class="side" id="nav"></nav>
+<main>
+ <div class="top"><div><h1>Dashboard</h1><p id="fecha"></p></div><a class="btn" href="pedidos.html" style="text-decoration:none">Ver pedidos</a></div>
+ <div class="stats" id="stats"></div>
+ <div class="cols">
+  <section class="card"><h2>Entregas más próximas</h2><div id="prox"></div></section>
+  <section class="card"><h2>Materiales para los pedidos en curso</h2><div id="mat"></div><h2 style="margin-top:22px">Stock en alerta</h2><div id="alerta"></div></section>
+ </div>
+</main></div>
+<script src="app.js"></script>
+<script>
+shell("Dashboard");
+document.getElementById("fecha").textContent=new Date().toLocaleDateString("es-CO",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const act=pedidos.filter(p=>p.estado!=="Entregado");
+const porVencer=act.filter(p=>dias(p.entrega)<=3).length;
+const bajo=materiales.filter(m=>m.s<=m.min).length;
+document.getElementById("stats").innerHTML=
+ `<div class="stat"><b>${act.length}</b><span>Pedidos activos</span></div>`+
+ `<div class="stat"><b>${pedidos.filter(p=>p.estado==="En producción").length}</b><span>En producción</span></div>`+
+ `<div class="stat warn"><b>${porVencer}</b><span>Por vencer (3 días)</span></div>`+
+ `<div class="stat bad"><b>${bajo}</b><span>Materiales con stock bajo</span></div>`;
+document.getElementById("prox").innerHTML=act.sort((a,b)=>a.entrega.localeCompare(b.entrega)).slice(0,5).map(p=>{
+ const d=dias(p.entrega);return `<div class="row"><div><b>${p.cant}u ${p.producto}</b><small>#${p.id} · ${p.cliente} · ${p.servicio}</small></div>
+ <div style="text-align:right"><span class="${d<0?"late":""}">${fmt(p.entrega)}</span><small>${d<0?"vencido":d===0?"hoy":"en "+d+" días"}</small></div></div>`}).join("");
+const need={};
+act.filter(p=>usaAnillo(p)&&p.estado!=="Listo").forEach(p=>{const n=need[p.mat]=need[p.mat]||{c:0,t:0,ids:[]};n.c+=cajasNec(p);n.t+=tirasNec(p);n.ids.push("#"+p.id)});
+document.getElementById("mat").innerHTML=Object.entries(need).map(([id,x])=>{const m=MAT(id),falta=x.c>m.s;
+ return `<div class="row"><div>${m.n}<small>Pedidos ${x.ids.join(", ")}</small></div><div style="text-align:right"><b class="${falta?"late":""}">${n1(x.c)} ${m.unidad}</b><small>≈${x.t} tiras · ${falta?"faltan "+n1(x.c-m.s)+" · hay "+m.s:"hay "+m.s}</small></div></div>`}).join("")||'<div class="empty">Ningún pedido en curso usa anillos.</div>';
+document.getElementById("alerta").innerHTML=materiales.filter(m=>m.s<=m.min*1.5).map(m=>{const low=m.s<=m.min;
+ return `<div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>${m.n}</span><span class="${low?"late":""}">${m.s} ${m.unidad} · mín. ${m.min}</span></div>
+ <div class="bar ${low?"low":""}"><i style="width:${Math.min(100,m.s/(m.min*3)*100)}%"></i></div></div>`}).join("")||'<div class="empty">Todo el inventario está por encima del mínimo.</div>';
+</script></body></html>

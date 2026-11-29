@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISPRO – Iniciar sesión</title><link rel="stylesheet" href="styles.css"></head>
+<body><div class="login">
+ <section class="brand">
+  <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div><h1>Producción y pedidos en un solo lugar</h1><p>SISPRO: sistema de gestión de producción y pedidos. Controla cada pedido, etapa y material en un solo lugar.</p></div>
+  <small>Proyecto SENA · ADSO · Ficha 3410706</small>
+ </section>
+ <section class="form">
+  <form id="f" novalidate>
+   <img class="biglogo" src="img/logo.png" alt="SISPRO">
+   <h2 style="font-size:1.4rem">Iniciar sesión</h2>
+   <label for="u">Correo</label><input id="u" type="email" autocomplete="username" placeholder="usuario@empresa.com">
+   <label for="p">Contraseña</label><input id="p" type="password" autocomplete="current-password">
+   <div class="err" id="e" role="alert"></div>
+   <button class="btn" type="submit">Entrar</button>
+  </form>
+ </section></div>
+<script>
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();
+ const u=document.getElementById("u").value.trim(),p=document.getElementById("p").value;
+ if(!/^\S+@\S+\.\S+$/.test(u)){document.getElementById("e").textContent="Escribe un correo válido.";return}
+ if(p.length<4){document.getElementById("e").textContent="La contraseña debe tener al menos 4 caracteres.";return}
+ location.href="dashboard.html"; // luego: POST /api/auth/login
+});
+</script></body></html>

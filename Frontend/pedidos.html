@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SISPRO – Pedidos</title><link rel="stylesheet" href="styles.css"></head>
+<body><div class="app"><nav class="side" id="nav"></nav>
+<main>
+ <div class="top"><div><h1>Pedidos</h1><p>Registra y sigue cada pedido hasta la entrega.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" id="reset">Restablecer ejemplos</button><button class="btn" id="nuevo">Nuevo pedido</button></div></div>
+ <div class="tools">
+  <input id="q" type="search" placeholder="Buscar por cliente o producto" aria-label="Buscar por cliente o producto">
+  <select id="fe" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
+ </div>
+ <div class="tablewrap"><table><thead><tr><th>N.º</th><th>Pedido</th><th>Cliente</th><th>Servicios</th><th>Entrega</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="empty" id="vacio" hidden>No hay pedidos con ese filtro. Prueba con otro cliente o estado.</div>
+</main></div>
+<dialog id="dlg"><form method="dialog" id="nf">
+ <h2>Nuevo pedido</h2>
+ <label for="c">Cliente</label><input id="c" required>
+ <fieldset class="servs"><legend>Servicios (elige uno o varios)</legend><div id="sv"></div></fieldset>
+ <label for="n">Cantidad (unidades)</label><input id="n" type="number" min="1" required>
+ <label for="pr">Producto (nombre corto)</label><input id="pr" placeholder="Ej.: cuadernos Sena" required>
+ <fieldset class="servs"><legend>Especificaciones (opcionales)</legend>
+  <div id="rapidas"></div>
+  <div class="custom"><input id="ek" placeholder="Nombre (ej. Loops)" aria-label="Nombre de la especificación"><input id="ev" placeholder="Valor (ej. 10)" aria-label="Valor de la especificación"><button type="button" class="btn sec" id="eadd">Agregar</button></div>
+  <div id="esel"></div>
+ </fieldset>
+ <div id="boxma" hidden><label for="ma">Anillo (medida y color)</label><select id="ma"></select></div>
+ <label for="d">Fecha de entrega</label><input id="d" type="date" required>
+ <div class="err" id="er" role="alert"></div>
+ <div class="acts"><button class="btn sec" type="button" id="cancel">Cancelar</button><button class="btn" type="submit">Guardar pedido</button></div>
+</form></dialog>
+<script src="app.js"></script>
+<script>
+shell("Pedidos");
+const $=id=>document.getElementById(id);
+$("fe").innerHTML+=ESTADOS.map(e=>`<option>${e}</option>`).join("");
+$("sv").innerHTML=SERVICIOS.map(e=>`<label class="chk"><input type="checkbox" name="sv" value="${e}"><span>${e}</span></label>`).join("");
+const marcados=()=>[...document.querySelectorAll('input[name=sv]:checked')].map(i=>i.value);
+$("sv").onchange=()=>{const on=marcados().includes("Anillado");$("boxma").hidden=!on;if(!on)$("ma").value="";$("er").textContent=""};
+$("ma").innerHTML='<option value="">Sin anillo</option>'+materiales.filter(m=>m.rinde).map(m=>`<option value="${m.id}">${m.n}</option>`).join("");
+function pintar(){
+ const q=$("q").value.toLowerCase(),f=$("fe").value;
+ const l=pedidos.filter(p=>(p.cliente+" "+p.producto+" "+espTxt(p)+" "+p.servicios.join(" ")).toLowerCase().includes(q)&&(!f||p.estado===f));
+ $("vacio").hidden=l.length>0;
+ $("tb").innerHTML=l.map(p=>{const late=dias(p.entrega)<0&&p.estado!=="Entregado";
+  return `<tr><td><b>#${p.id}</b></td><td class="ped"><b>${p.cant}u ${p.producto}</b>${p.esp.length?`<small>${esc(espTxt(p))}</small>`:""}${usaAnillo(p)?`<small>Material: ${MAT(p.mat).n} · ${tirasNec(p)} tiras (≈${n1(cajasNec(p))} cajas)</small>`:""}</td><td>${p.cliente}</td><td class="srv">${p.servicios.map(s=>`<span class="chip">${s}</span>`).join("")}</td>
+  <td class="${late?"late":""}">${fmt(p.entrega)}${late?" (vencido)":""}</td>
+  <td><select data-id="${p.id}" class="tag s-${slug(p.estado)}" aria-label="Estado del pedido ${p.id}">${ESTADOS.map(e=>`<option ${e===p.estado?"selected":""}>${e}</option>`).join("")}</select></td></tr>`}).join("");
+}
+const RAPIDAS=[["Anillo",["Seccionado","Completo"]],["Anillado",["Lateral","Superior"]],["Color",["Negro","Blanco","Azul","Rojo"]]];
+let esp=[];
+const getE=k=>esp.find(e=>e.k.toLowerCase()===k.toLowerCase());
+function pintarE(){
+ $("rapidas").innerHTML=RAPIDAS.map(([k,vs])=>`<div class="grp"><span class="gk">${k}:</span>${vs.map(v=>`<button type="button" class="opt${getE(k)&&getE(k).v===v?" on":""}" data-k="${k}" data-v="${v}">${v}</button>`).join("")}</div>`).join("");
+ $("esel").innerHTML=esp.map((e,i)=>`<span class="pill">${esc(e.k&&e.v?e.k+": "+e.v:(e.k||e.v))}<button type="button" data-i="${i}" aria-label="Quitar">×</button></span>`).join("");
+}
+$("rapidas").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=getE(b.dataset.k);
+ if(x&&x.v===b.dataset.v)esp=esp.filter(y=>y!==x);else if(x)x.v=b.dataset.v;else esp.push({k:b.dataset.k,v:b.dataset.v});pintarE()};
+$("esel").onclick=e=>{const b=e.target.closest("button");if(b){esp.splice(+b.dataset.i,1);pintarE()}};
+$("eadd").onclick=()=>{const k=$("ek").value.trim(),v=$("ev").value.trim();if(!k&&!v)return;
+ const x=k&&getE(k);if(x)x.v=v;else esp.push({k,v});$("ek").value=$("ev").value="";pintarE();$("ek").focus()};
+[$("ek"),$("ev")].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("eadd").click()}}));
+$("tb").addEventListener("change",e=>{const p=pedidos.find(x=>x.id==e.target.dataset.id);p.estado=e.target.value;guardar();pintar()}); // luego: PUT /api/pedidos/{id}/estado
+$("q").oninput=$("fe").onchange=pintar;
+$("reset").onclick=restablecer;
+$("nuevo").onclick=()=>{$("nf").reset();$("boxma").hidden=true;$("er").textContent="";esp=[];pintarE();$("d").min=dia(0);$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("nf").addEventListener("submit",e=>{e.preventDefault();
+ if($("ek").value.trim()||$("ev").value.trim())$("eadd").click();
+ const sv=marcados();
+ if(!sv.length){$("er").textContent="Elige al menos un servicio.";return}
+ pedidos.unshift({id:Math.max(...pedidos.map(p=>p.id))+1,cliente:$("c").value.trim(),servicios:sv,cant:+$("n").value,producto:$("pr").value.trim(),esp:esp.map(e=>({k:e.k,v:e.v})),mat:sv.includes("Anillado")?($("ma").value||null):null,entrega:$("d").value,estado:"Recibido"});
+ guardar();pintar();$("dlg").close()}); // luego: POST /api/pedidos
+pintar();pintarE();
+</script></body></html>
