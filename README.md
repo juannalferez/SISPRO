@@ -19,11 +19,9 @@ Quedan fuera de alcance la facturación, los cobros, los pagos y la contabilidad
 Funcionando en el backend:
 - Clientes
 - Servicios
-- Materiales e insumos por servicio
-- Pedidos: crear, consultar, cambiar estado y verificar materiales
-
-En desarrollo:
-- Iniciar producción (descontar materiales y registrar los movimientos de inventario)
+- Materiales, insumos por servicio y movimientos de inventario
+- Pedidos: crear, consultar, cambiar estado, verificar materiales e iniciar producción (descuenta materiales y registra los movimientos)
+- Producción: etapas, encargados por etapa, etapas de cada servicio y avance de cada etapa del pedido
 
 El frontend en HTML es un prototipo con datos de ejemplo. Todavía no está conectado al backend.
 
@@ -81,6 +79,7 @@ En la carpeta `Docs` están:
 - Diccionario de datos
 - Evidencias de gestión básica de la base de datos
 - Arquitectura de SISPRO con el Modelo C4
+- Wireframes de Figma
 
 La base de datos se exportó desde phpMyAdmin.
 
