@@ -8,12 +8,13 @@
   <input id="q" type="search" placeholder="Buscar por cliente o producto" aria-label="Buscar por cliente o producto">
   <select id="fe" aria-label="Filtrar por estado"><option value="">Todos los estados</option></select>
  </div>
- <div class="tablewrap"><table><thead><tr><th>N.º</th><th>Pedido</th><th>Cliente</th><th>Servicios</th><th>Entrega</th><th>Estado</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>N.º</th><th>Pedido</th><th>Cliente</th><th>Servicios</th><th>Entrega</th><th>Estado</th><th>Aviso</th></tr></thead><tbody id="tb"></tbody></table></div>
  <div class="empty" id="vacio" hidden>No hay pedidos con ese filtro. Prueba con otro cliente o estado.</div>
 </main></div>
 <dialog id="dlg"><form method="dialog" id="nf">
  <h2>Nuevo pedido</h2>
  <label for="c">Cliente</label><input id="c" required>
+ <label for="tel">Teléfono de WhatsApp (opcional)</label><input id="tel" type="tel" inputmode="numeric" placeholder="Ej.: 300 123 4567">
  <fieldset class="servs"><legend>Servicios (elige uno o varios)</legend><div id="sv"></div></fieldset>
  <label for="n">Cantidad (unidades)</label><input id="n" type="number" min="1" required>
  <label for="pr">Producto (nombre corto)</label><input id="pr" placeholder="Ej.: cuadernos Sena" required>
@@ -41,9 +42,9 @@ function pintar(){
  const l=pedidos.filter(p=>(p.cliente+" "+p.producto+" "+espTxt(p)+" "+p.servicios.join(" ")).toLowerCase().includes(q)&&(!f||p.estado===f));
  $("vacio").hidden=l.length>0;
  $("tb").innerHTML=l.map(p=>{const late=dias(p.entrega)<0&&p.estado!=="Entregado";
-  return `<tr><td><b>#${p.id}</b></td><td class="ped"><b>${p.cant}u ${p.producto}</b>${p.esp.length?`<small>${esc(espTxt(p))}</small>`:""}${usaAnillo(p)?`<small>Material: ${MAT(p.mat).n} · ${tirasNec(p)} tiras (≈${n1(cajasNec(p))} cajas)</small>`:""}</td><td>${p.cliente}</td><td class="srv">${p.servicios.map(s=>`<span class="chip">${s}</span>`).join("")}</td>
+  return `<tr><td><b>#${p.id}</b></td><td class="ped"><b>${p.cant}u ${p.producto}</b>${p.esp.length?`<small>${esc(espTxt(p))}</small>`:""}${usaAnillo(p)?`<small>Material: ${MAT(p.mat).n} · ${tirasNec(p)} tiras (≈${n1(cajasNec(p))} cajas)</small>`:""}</td><td class="cli">${p.cliente}</td><td class="srv">${p.servicios.map(s=>`<span class="chip">${s}</span>`).join("")}</td>
   <td class="${late?"late":""}">${fmt(p.entrega)}${late?" (vencido)":""}</td>
-  <td><select data-id="${p.id}" class="tag s-${slug(p.estado)}" aria-label="Estado del pedido ${p.id}">${ESTADOS.map(e=>`<option ${e===p.estado?"selected":""}>${e}</option>`).join("")}</select></td></tr>`}).join("");
+  <td><select data-id="${p.id}" class="tag s-${slug(p.estado)}" aria-label="Estado del pedido ${p.id}">${ESTADOS.map(e=>`<option ${e===p.estado?"selected":""}>${e}</option>`).join("")}</select></td><td>${aviso(p)}</td></tr>`}).join("");
 }
 const RAPIDAS=[["Anillo",["Seccionado","Completo"]],["Anillado",["Lateral","Superior"]],["Color",["Negro","Blanco","Azul","Rojo"]]];
 let esp=[];
@@ -59,6 +60,7 @@ $("eadd").onclick=()=>{const k=$("ek").value.trim(),v=$("ev").value.trim();if(!k
  const x=k&&getE(k);if(x)x.v=v;else esp.push({k,v});$("ek").value=$("ev").value="";pintarE();$("ek").focus()};
 [$("ek"),$("ev")].forEach(i=>i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("eadd").click()}}));
 $("tb").addEventListener("change",e=>{const p=pedidos.find(x=>x.id==e.target.dataset.id);p.estado=e.target.value;guardar();pintar()}); // luego: PUT /api/pedidos/{id}/estado
+$("tb").addEventListener("click",e=>{const b=e.target.closest("[data-wa]");if(b)avisarWA(pedidos.find(x=>x.id==b.dataset.wa))});
 $("q").oninput=$("fe").onchange=pintar;
 $("reset").onclick=restablecer;
 $("nuevo").onclick=()=>{$("nf").reset();$("boxma").hidden=true;$("er").textContent="";esp=[];pintarE();$("d").min=dia(0);$("dlg").showModal()};
@@ -67,7 +69,7 @@ $("nf").addEventListener("submit",e=>{e.preventDefault();
  if($("ek").value.trim()||$("ev").value.trim())$("eadd").click();
  const sv=marcados();
  if(!sv.length){$("er").textContent="Elige al menos un servicio.";return}
- pedidos.unshift({id:Math.max(...pedidos.map(p=>p.id))+1,cliente:$("c").value.trim(),servicios:sv,cant:+$("n").value,producto:$("pr").value.trim(),esp:esp.map(e=>({k:e.k,v:e.v})),mat:sv.includes("Anillado")?($("ma").value||null):null,entrega:$("d").value,estado:"Recibido"});
+ pedidos.unshift({id:Math.max(...pedidos.map(p=>p.id))+1,cliente:$("c").value.trim(),servicios:sv,cant:+$("n").value,producto:$("pr").value.trim(),esp:esp.map(e=>({k:e.k,v:e.v})),tel:$("tel").value.trim(),mat:sv.includes("Anillado")?($("ma").value||null):null,entrega:$("d").value,estado:"Recibido"});
  guardar();pintar();$("dlg").close()}); // luego: POST /api/pedidos
 pintar();pintarE();
 </script></body></html>

@@ -24,12 +24,19 @@ const PEDIDOS_BASE=[
  {id:105,cliente:"Distribuidora Andina",servicios:["Empaque"],cant:2000,producto:"cuadernos rayados",esp:[{k:"Paquetes",v:"10 unidades"},{k:"Empaque",v:"Bolsa termoencogible"}],mat:null,entrega:dia(9),estado:"Recibido"},
  {id:106,cliente:"Luis Ramírez",servicios:["Corte"],cant:50,producto:"blocs oficio",esp:[{k:"Corte",v:"A medida"},{k:"Encolado",v:"Cabecera"},{k:"Tapa",v:"Cartón"}],mat:null,entrega:dia(-4),estado:"Entregado"},
  {id:107,cliente:"Librería Norte",servicios:["Impresión", "Anillado", "Empaque"],cant:4000,producto:"cuadernos universitarios",esp:[{k:"Anillado",v:"Lateral"},{k:"Anillo",v:"Seccionado"},{k:"Loops",v:"10"},{k:"Color",v:"Azul"}],mat:"AN12A",entrega:dia(4),estado:"Recibido"}];
+const TEL={"Juan Pérez":"3001112233","Papelería Central":"3002223344","Colegio San José":"3003334455","María Gómez":"3004445566","Distribuidora Andina":"3005556677","Luis Ramírez":"3006667788","Librería Norte":"3007778899"}; // teléfonos de ejemplo
+PEDIDOS_BASE.forEach(p=>p.tel=TEL[p.cliente]||"");
 // Guardado en el navegador (localStorage) mientras no exista el backend
-const KEY="sispro_pedidos_v3";
+const KEY="sispro_pedidos_v4";
 let pedidos=PEDIDOS_BASE;
 try{const g=localStorage.getItem(KEY);if(g)pedidos=JSON.parse(g)}catch(e){}
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(pedidos))}catch(e){}};
 const restablecer=()=>{try{localStorage.removeItem(KEY)}catch(e){};location.reload()};
+// Aviso por WhatsApp: abre el chat con el mensaje escrito; la persona solo pulsa enviar (sin API)
+const avisarWA=p=>{const t=String(p.tel||"").replace(/\D/g,""),num=t.length===10?"57"+t:t;
+ const msg=`Hola ${p.cliente}, su pedido #${p.id} (${p.cant} ${p.producto}) ya está listo para entrega.`;
+ window.open("https://wa.me/"+num+"?text="+encodeURIComponent(msg),"_blank","noopener")};
+const aviso=p=>p.estado==="Listo"?(p.tel?`<button class="btn sec sm" data-wa="${p.id}">Avisar al cliente</button>`:'<small>Sin teléfono</small>'):"";
 const espTxt=p=>(p.esp||[]).map(e=>e.k&&e.v?e.k+": "+e.v:(e.k||e.v)).join(" · ");
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const slug=e=>e==="En producción"?"produccion":e.toLowerCase();

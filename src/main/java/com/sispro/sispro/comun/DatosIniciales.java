@@ -2,16 +2,16 @@ package com.sispro.sispro.comun;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
-import com.sispro.sispro.pedidos.model.EstadoPedido;
-import com.sispro.sispro.pedidos.model.Prioridad;
-import com.sispro.sispro.pedidos.repository.EstadoPedidoRepository;
-import com.sispro.sispro.pedidos.repository.PrioridadRepository;
-import com.sispro.sispro.usuarios.model.Rol;
-import com.sispro.sispro.usuarios.model.Usuario;
-import com.sispro.sispro.usuarios.model.UsuarioRol;
-import com.sispro.sispro.usuarios.repository.RolRepository;
-import com.sispro.sispro.usuarios.repository.UsuarioRepository;
-import com.sispro.sispro.usuarios.repository.UsuarioRolRepository;
+import com.sispro.sispro.model.pedidos.EstadoPedido;
+import com.sispro.sispro.model.pedidos.Prioridad;
+import com.sispro.sispro.repository.pedidos.EstadoPedidoRepository;
+import com.sispro.sispro.repository.pedidos.PrioridadRepository;
+import com.sispro.sispro.model.usuarios.Rol;
+import com.sispro.sispro.model.usuarios.Usuario;
+import com.sispro.sispro.model.usuarios.UsuarioRol;
+import com.sispro.sispro.repository.usuarios.RolRepository;
+import com.sispro.sispro.repository.usuarios.UsuarioRepository;
+import com.sispro.sispro.repository.usuarios.UsuarioRolRepository;
 import lombok.RequiredArgsConstructor;
 
 @Component
