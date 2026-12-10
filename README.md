@@ -23,14 +23,15 @@ Funcionando en el backend:
 - Pedidos: crear, consultar, cambiar estado, verificar materiales e iniciar producción (descuenta materiales y registra los movimientos)
 - Producción: etapas, encargados por etapa, etapas de cada servicio y avance de cada etapa del pedido
 
-El frontend en HTML es un prototipo con datos de ejemplo. Todavía no está conectado al backend.
+El frontend en HTML es un prototipo con datos de ejemplo. Todavía no está conectado al backend. En Pedidos incluye el botón "Avisar al cliente", que abre WhatsApp con el mensaje ya escrito cuando el pedido está listo (sin API).
 
 ## Tecnologías
 
 - Backend: Java 21 con Spring Boot (Web, JPA, Validation, Lombok)
 - Base de datos: MySQL (XAMPP y phpMyAdmin)
 - Frontend: HTML, CSS y JavaScript
-- Diseño y gestión: Figma y Jira (Scrum)
+- Diseño: Figma
+- Gestión del proyecto: Kanban personal
 - Diagramas: draw.io
 
 ## Estructura del repositorio
@@ -73,7 +74,7 @@ Abre `Frontend/index.html` en el navegador. Los pedidos nuevos se guardan en el 
 En la carpeta `Docs` están:
 
 - Historias de usuario (Backlog)
-- Metodología de desarrollo (Scrum)
+- Metodología de desarrollo
 - Modelo de datos
 - MR (modelo relacional)
 - Diccionario de datos
