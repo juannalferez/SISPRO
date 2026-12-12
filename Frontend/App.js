@@ -44,7 +44,11 @@ const fmt=f=>new Date(f+"T00:00").toLocaleDateString("es-CO",{day:"numeric",mont
 const dias=f=>Math.round((new Date(f+"T00:00")-new Date(new Date().toDateString()))/864e5);
 function shell(on){
  const m=[["dashboard.html","Dashboard"],["#","Clientes"],["#","Servicios"],["pedidos.html","Pedidos"],["#","Producción"],["#","Inventario"],["#","Reportes"]];
- document.getElementById("nav").innerHTML='<div class="logo"><img src="img/logo.png" alt="SISPRO"></div>'+m.map(([h,t])=>
+ const nav=document.getElementById("nav");
+ nav.innerHTML='<div class="head"><div class="logo"><img src="img/logo.png" alt="SISPRO"></div><button type="button" class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="links"><span></span><span></span><span></span></button></div>'+
+  '<div class="links" id="links">'+m.map(([h,t])=>
   `<a href="${h}" class="${t===on?"on":h==="#"?"off":""}" ${h==="#"?'aria-disabled="true" title="Módulo pendiente"':""}>${t}</a>`).join("")+
-  '<a class="out" href="index.html">Cerrar sesión</a>';
+  '<a class="out" href="index.html">Cerrar sesión</a></div>';
+ const b=document.getElementById("burger");
+ b.onclick=()=>{const o=nav.classList.toggle("open");b.setAttribute("aria-expanded",o);b.setAttribute("aria-label",o?"Cerrar menú":"Abrir menú")};
 }

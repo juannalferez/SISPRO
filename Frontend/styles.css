@@ -39,8 +39,10 @@ input,select,textarea{width:100%;padding:var(--s2) var(--s3);border:1px solid va
 .err{color:var(--danger);min-height:1.5em;margin-top:var(--s2)}
 
 /* estructura de la app: menú fijo + contenido */
-.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
-.side{background:var(--navy);padding:var(--s5) var(--s3);position:sticky;top:0;height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--navy);padding:var(--s5) var(--s3);position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .head{display:block}
+.burger{display:none}
 .side .logo{background:var(--surface);border-radius:var(--r);padding:var(--s2) var(--s3);margin-bottom:var(--s5);font-size:0}
 .side .logo img{display:block;width:100%;height:auto}
 .side a{display:block;color:#cbd5e1;text-decoration:none;padding:var(--s2) var(--s3);border-radius:var(--r);margin-bottom:var(--s1)}
@@ -48,7 +50,7 @@ input,select,textarea{width:100%;padding:var(--s2) var(--s3);border:1px solid va
 .side a.on{background:var(--brand);color:#fff;font-weight:600}
 .side a.off{opacity:.5;cursor:default}
 .side .out{margin-top:var(--s5);border-top:1px solid var(--navy-2);padding-top:var(--s4);border-radius:0}
-main{padding:var(--s5);min-width:0;max-width:1280px}
+main{width:100%;max-width:1200px;margin:0 auto;padding:var(--s6) var(--s5);min-width:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);margin-bottom:var(--s5);flex-wrap:wrap}
 .top p{margin:var(--s1) 0 0;color:var(--muted)}
 
@@ -105,4 +107,48 @@ dialog .acts{display:flex;gap:var(--s3);justify-content:flex-end;margin-top:var(
 .pill{display:inline-flex;align-items:center;gap:var(--s2);background:var(--brand-soft);color:var(--brand-hover);border-radius:var(--pill);padding:var(--s1) var(--s1) var(--s1) var(--s3);font-size:var(--fs-sm)}
 .pill button{border:0;background:var(--surface);border-radius:50%;width:20px;height:20px;line-height:1;cursor:pointer;color:var(--text)}
 
-@media(max-width:860px){.login{grid-template-columns:1fr}.login .brand{padding:var(--s5)}.app{grid-template-columns:1fr}.side{position:static;height:auto}.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:var(--s4)}}
+/* ---------- responsivo ---------- */
+.row>div:first-child{flex:1;min-width:0}
+.row>div:last-child{flex-shrink:0;max-width:50%}
+@media(max-width:1100px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .cols{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+ .login{grid-template-columns:1fr}
+ .login .brand{padding:var(--s5);gap:var(--s5)}
+ .login .form{padding:var(--s5) var(--s4)}
+ .app{grid-template-columns:1fr}
+ /* el menú lateral pasa a barra superior con botón */
+ .side{position:sticky;top:0;z-index:20;height:auto;overflow:visible;padding:var(--s2) var(--s4)}
+ .side .head{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+ .side .logo{width:140px;margin:0;padding:6px var(--s3)}
+ .burger{display:flex;flex-direction:column;justify-content:center;gap:4px;width:44px;height:44px;padding:0 11px;background:transparent;border:1px solid var(--navy-2);border-radius:var(--r);cursor:pointer}
+ .burger span{display:block;height:2px;background:#fff;border-radius:2px}
+ .side .links{display:none;padding:var(--s3) 0 var(--s2)}
+ .side.open .links{display:block;max-height:calc(100vh - 72px);overflow-y:auto}
+ .side .out{margin-top:var(--s3);padding-top:var(--s3)}
+ main{padding:var(--s5) var(--s4)}
+}
+@media(max-width:700px){
+ h1{font-size:var(--fs-lg)}
+ .top .btn,.top>div:last-child{width:auto}
+ .tools input,.tools select{max-width:none;flex:1 1 100%}
+ .custom{grid-template-columns:1fr}
+ /* la tabla de pedidos se convierte en tarjetas */
+ .tablewrap{overflow:visible;background:none;border:0}
+ table,tbody,tr,td{display:block}
+ thead{display:none}
+ tbody tr{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}
+ tbody tr:hover{background:var(--surface)}
+ td,td.ped,td.srv,td.cli{border:0;padding:var(--s2) 0;white-space:normal;min-width:0;max-width:none}
+ td::before{content:attr(data-label);display:block;font-size:var(--fs-xs);font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+ td:first-child::before,td.ped::before{display:none}
+ td:empty{display:none}
+ td select{max-width:100%}
+}
+@media(max-width:480px){
+ .stats{grid-template-columns:1fr}
+ .card{padding:var(--s4)}
+ dialog{padding:var(--s4)}
+}
